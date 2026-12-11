@@ -1,0 +1,33 @@
+package net.sourceforge.jaad.mp4.boxes.impl;
+
+import java.io.IOException;
+import net.sourceforge.jaad.mp4.MP4InputStream;
+import net.sourceforge.jaad.mp4.boxes.Box;
+import net.sourceforge.jaad.mp4.boxes.BoxFactory;
+import net.sourceforge.jaad.mp4.boxes.FullBox;
+
+public class MetaBox extends FullBox {
+   public MetaBox() {
+      super("Meta Box");
+   }
+
+   public void decode(MP4InputStream in) throws IOException {
+      super.decode(in);
+      this.readChildren(in);
+   }
+
+   protected Box parseBox(MP4InputStream in) throws IOException {
+      long offset = in.getOffset();
+      long size = in.readBytes(4);
+      long type = in.readBytes(4);
+      if (this.children.isEmpty() && size == 1751411826L) {
+         offset -= 4L;
+         type = size;
+         size = ((long)this.version & 4294967295L) << 24;
+         size += (long)this.flags;
+         this.version = this.flags = 0;
+      }
+
+      return BoxFactory.parseBox(this, offset, size, type, in);
+   }
+}
